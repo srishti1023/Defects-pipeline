@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.git/
+.gitignore
+*.md
+outputs/
+crops/
+*.jpg
+*.jpeg
+*.png
+!templates/*

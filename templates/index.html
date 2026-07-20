@@ -1,0 +1,444 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cast Iron Defect Detection</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 0;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Left panel: title + controls, stays fixed on screen */
+    #sidebar {
+      width: 320px;
+      min-width: 320px;
+      padding: 32px 24px;
+      background: #fafafa;
+      border-right: 1px solid #e0e0e0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    #sidebar h1 {
+      font-size: 1.3rem;
+      margin: 0 0 8px 0;
+    }
+    #sidebar p {
+      color: #555;
+      font-size: 0.9rem;
+      margin: 0 0 20px 0;
+    }
+    #sidebar input[type="file"] {
+      width: 100%;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+    #sidebar button {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #333;
+      background: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    #sidebar button:hover {
+      background: #333;
+      color: #fff;
+    }
+
+    /* Right panel: results / image */
+    #content {
+      flex: 1;
+      padding: 32px 24px;
+      overflow-y: auto;
+    }
+    #result {
+      white-space: pre-wrap;
+      background: #f5f5f5;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+    }
+    img#preview {
+      max-width: 100%;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h1>Tata Steel Cast Iron Defect Detection</h1>
+    <p>Upload an image to run detection.</p>
+
+    <input type="file" id="fileInput" accept="image/*" />
+    <button id="detectBtn">Detect (JSON)</button>
+    <button id="annotateBtn">Detect (Annotated Image)</button>
+  </div>
+
+  <div id="content">
+    <pre id="result"></pre>
+    <img id="preview" />
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const result = document.getElementById('result');
+    const preview = document.getElementById('preview');
+
+    document.getElementById('detectBtn').onclick = async () => {
+      if (!fileInput.files[0]) return;
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+      result.textContent = JSON.stringify(data, null, 2);
+      preview.style.display = 'none';
+    };
+
+    document.getElementById('annotateBtn').onclick = async () => {
+      if (!fileInput.files[0]) return;
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      const res = await fetch('/predict/annotated', { method: 'POST', body: formData });
+      const blob = await res.blob();
+      preview.src = URL.createObjectURL(blob);
+      preview.style.display = 'block';
+      result.textContent = '';
+    };
+  </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tata Steel Defect Detection</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#11151c;
+    color:white;
+}
+
+
+header{
+    width:100%;
+    background:#1b2129;
+    padding:20px;
+    border-bottom:4px solid orange;
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+header h1{
+    font-size:34px;
+}
+
+header p{
+    color:#aaa;
+}
+
+.status{
+    color:#00ff66;
+    font-weight:bold;
+}
+
+
+.container{
+
+    display:flex;
+    height:calc(100vh - 90px);
+}
+
+
+
+.sidebar{
+
+    width:300px;
+    background:#1b2129;
+    padding:20px;
+}
+
+.sidebar h3{
+
+    color:orange;
+    margin-bottom:15px;
+}
+
+button{
+
+    width:100%;
+    padding:15px;
+    margin-bottom:15px;
+
+    background:#2c3440;
+
+    color:white;
+
+    border:none;
+
+    cursor:pointer;
+
+    font-size:16px;
+}
+
+button:hover{
+
+    background:#404b5a;
+}
+
+.file-name{
+
+    background:#10151d;
+
+    padding:10px;
+
+    margin-bottom:20px;
+
+    color:#888;
+}
+
+
+
+ul{
+
+list-style:none;
+
+margin-top:15px;
+
+}
+
+li{
+
+padding:6px;
+
+color:#ccc;
+
+}
+
+
+
+.main{
+
+flex:1;
+
+padding:20px;
+
+}
+
+.viewer{
+
+border:2px dashed #555;
+
+height:500px;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+font-size:20px;
+
+color:#777;
+
+}
+
+
+
+.result{
+
+margin-top:20px;
+
+font-size:18px;
+
+color:#00ff88;
+
+}
+
+img{
+
+max-width:100%;
+
+margin-top:20px;
+
+display:none;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div>
+
+<p>STATION 07 - SURFACE INSPECTION</p>
+
+<h1>Tata Steel — Defect Detection Line</h1>
+
+</div>
+
+<div class="status">
+
+MODEL ARMED
+
+</div>
+
+</header>
+
+<div class="container">
+
+<!-- LEFT SIDE -->
+
+<div class="sidebar">
+
+<h3>PIECE INTAKE</h3>
+
+<form id="uploadForm" enctype="multipart/form-data">
+
+<input
+type="file"
+id="fileInput"
+name="file"
+hidden>
+
+<button
+type="button"
+onclick="document.getElementById('fileInput').click()">
+
+Load Single Piece
+
+</button>
+
+</form>
+
+<div class="file-name" id="filename">
+
+No Piece Loaded
+
+</div>
+
+<button>
+
+Load Batch (Folder)
+
+</button>
+
+<h3>DEFECT KEY</h3>
+
+<ul>
+
+<li>🟧 Bend</li>
+
+<li>🟥 Blend</li>
+
+<li>🟦 Blow Hole</li>
+
+<li>🟪 Coating Peel Off</li>
+
+<li>🟨 Extra Balancing Hole</li>
+
+<li>🟩 Line Mark</li>
+
+<li>🩷 Paint Peel Off</li>
+
+</ul>
+
+</div>
+
+<!-- RIGHT SIDE -->
+
+<div class="main">
+
+<div class="viewer" id="viewer">
+
+Awaiting Piece...
+
+</div>
+
+<div class="result" id="result">
+
+</div>
+
+<img id="detectedImage">
+
+</div>
+
+</div>
+
+<script>
+
+const input=document.getElementById("fileInput");
+
+input.onchange=function(){
+
+const file=input.files[0];
+
+if(!file) return;
+
+document.getElementById("filename").innerHTML=file.name;
+
+let formData=new FormData();
+
+formData.append("file",file);
+
+fetch("/upload-single",{
+
+method:"POST",
+
+body:formData
+
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("viewer").innerHTML="Detection Completed";
+
+document.getElementById("result").innerHTML=data.message;
+
+let img=document.getElementById("detectedImage");
+
+img.src=data.detected_image+"?"+new Date().getTime();
+
+img.style.display="block";
+
+})
+
+}
+
+</script>
+
+</body>
+
+</html>
